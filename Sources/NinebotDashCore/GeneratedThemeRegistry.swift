@@ -327,7 +327,7 @@ public enum DashboardTheme: String, CaseIterable, Codable, Sendable, Identifiabl
         case .moon: return "矢量月面 · 随负荷变色光环 · 双向功率弧"
         case .lightDots: return "光点阵列 · 0.32 秒恒定脉冲 · 整瓦功率"
         case .pocketArcade: return "街机时速 · 本次极速 · 24 小时时钟"
-        case .evaconsole: return "蜂窝底纹 · 危险斜纹 · 六边形档位"
+        case .evaconsole: return "蜂窝底纹 · 档位环境光 · 六边形徽章"
         case .coinOp: return "投币街机 · 像素道具 · 棋盘计分"
         case .chromaFlux: return "渐变斜刻度 · 双侧功率弧"
         case .studio4580012345: return "Adaptive instrument cluster"

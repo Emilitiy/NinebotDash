@@ -24,7 +24,7 @@ import com.zyfzsi.ninebotdash.renderer.*
 // order: 1076
 // name: EVA 终端
 // shortTag: NERV 座舱
-// subtitle: 蜂窝底纹 · 危险斜纹 · 六边形档位
+// subtitle: 蜂窝底纹 · 档位环境光 · 六边形徽章
 // description: 以 NERV 座舱界面为语言的无框仪表：全屏蜂窝底纹、45° 危险斜纹、琥珀单线描边与切角面板；电量走分段色块，档位收进六边形徽章，中段是速度同步波形与负载分段条，驻车时整条危险带横贯全屏。
 // author: @yourname
 // appearance: dark
@@ -126,16 +126,52 @@ private fun evaHazardBand(canvas: DashCanvas, m: DashScaleMetrics, x: Double, y:
 
 // MARK: - backdrop
 
+/// Parked detection shared by the badge and the backdrop.
+private fun evaParkLocked(ctx: DashThemeContext): Boolean {
+    val s = ctx.s
+    return s.vehicleMainPowerOn == false && s.speedKmh < 0.5 && (s.bleConnected || ctx.signals.hasVehicleGear)
+}
+
+/// Backdrop reads the same gear hue, so badge and ambient light can never drift apart.
+private fun evaBackdropTint(label: String): DashColor {
+    if (strLen(label) == 0) {
+        return evaAmber()
+    }
+    return evaGearHue(label)
+}
+
+private fun evaBackdropLabel(ctx: DashThemeContext): String {
+    if (evaParkLocked(ctx)) {
+        return "P"
+    }
+    if (strLen(ctx.fx.activeGearLabel) > 0) {
+        return ctx.fx.activeGearLabel
+    }
+    return ctx.effectiveGear.label
+}
+
 private fun drawEvaBackdrop(canvas: DashCanvas, ctx: DashThemeContext) {
     val sp = ctx.screen
     val m = ctx.metrics
 
-    canvas.fillLinearGradient( rect = DashRect(x = 0.0, y = 0.0, width = sp.width, height = sp.height), x1 = 0.0, y1 = 0.0, x2 = 0.0, y2 = sp.height, colors = listOf(rgba(9.0, 4.0, 10.0), rgba(19.0, 9.0, 18.0), rgba(28.0, 12.0, 22.0), rgba(9.0, 4.0, 9.0)), locations = listOf(0.0, 0.42, 0.74, 1.0) )
+    // Gear drives the plate hue. No gear signal at all leaves the original warm plate untouched,
+    // so bikes without gear reporting look exactly as before.
+    val label = evaBackdropLabel(ctx)
+    val tint = evaBackdropTint(label)
+    val tintMix = if (label == "P") 1.0 else dClamp(ctx.fx.gearMix, 0.0, 1.0)
+    val pulse = dClamp(ctx.fx.gearShiftPulse, 0.0, 1.0)
 
-    // Warm core glow behind the speed cluster.
-    canvas.drawRadialGlow( cx = sp.width * 0.42, cy = sp.height * 0.33, radius = sp.width * 0.55, innerColor = rgba(120.0, 52.0, 30.0, 0.22), outerColor = rgba(0.0, 0.0, 0.0, 0.0) )
+    canvas.fillLinearGradient( rect = DashRect(x = 0.0, y = 0.0, width = sp.width, height = sp.height), x1 = 0.0, y1 = 0.0, x2 = 0.0, y2 = sp.height, colors = listOf(mixColor(rgba(9.0, 4.0, 10.0), tint, 0.02 * tintMix), mixColor(rgba(19.0, 9.0, 18.0), tint, 0.20 * tintMix), mixColor(rgba(28.0, 12.0, 22.0), tint, 0.15 * tintMix), mixColor(rgba(9.0, 4.0, 9.0), tint, 0.02 * tintMix)), locations = listOf(0.0, 0.42, 0.74, 1.0) )
 
-    // Honeycomb field: the single strongest identity element, kept at very low alpha.
+    // Core glow follows the gear tint instead of a fixed ember.
+    canvas.drawRadialGlow( cx = sp.width * 0.42, cy = sp.height * 0.33, radius = sp.width * 0.36, innerColor = withAlpha(mixColor(rgba(120.0, 52.0, 30.0), tint, tintMix), 0.10), outerColor = rgba(0.0, 0.0, 0.0, 0.0) )
+
+    // One-shot bloom on each gear change, so the hue swap reads as a shift rather than a glitch.
+    if (pulse > 0.01) {
+        canvas.drawRadialGlow( cx = sp.width * 0.42, cy = sp.height * 0.33, radius = sp.width * 0.66, innerColor = withAlpha(tint, 0.26 * pulse), outerColor = rgba(0.0, 0.0, 0.0, 0.0) )
+    }
+
+    // Honeycomb field: identity stays amber on purpose - only the plate and glow follow the gear.
     val r = mPx(m, 42.0)
     val dx = r * 1.7320508
     val dy = r * 1.5
@@ -243,43 +279,65 @@ private fun drawEvaOutput(canvas: DashCanvas, ctx: DashThemeContext, pal: DashTh
     }
 }
 
-private fun evaGearColor(label: String): DashColor {
+/// Single source of truth for gear hue. Badge, backdrop and bloom all read this table.
+/// A 助力 ASSIST - mint, the softest end of the ladder
+/// E 经济 ECO    - the reference plate green
+/// C 滑行 COAST  - cool blue, no drive torque
+/// F 激烈 SPORT  - the reference plate red
+/// X1 个性化 1 / X2 个性化 2 - custom slots, deliberately off the strength ladder
+private fun evaGearHue(label: String): DashColor {
+    if (label == "A") {
+        return rgba(112.0, 226.0, 196.0)
+    }
+    if (label == "E") {
+        return evaGreen()
+    }
+    if (label == "C") {
+        return rgba(70.0, 179.0, 230.0)
+    }
+    if (label == "F") {
+        return rgba(226.0, 62.0, 58.0)
+    }
+    if (label == "X1") {
+        return rgba(142.0, 99.0, 200.0)
+    }
+    if (label == "X2") {
+        return rgba(224.0, 96.0, 192.0)
+    }
     if (label == "P") {
         return evaAmber()
     }
-    if (label == "A" || label == "E" || label == "1") {
-        return evaGreen()
-    }
-    if (label == "D" || label == "2") {
-        return rgba(70.0, 179.0, 230.0)
-    }
-    if (label == "S" || label == "3" || label == "4" || label == "R") {
-        return evaRed()
-    }
-    return rgba(226.0, 208.0, 176.0)
+    return evaAmber()
+}
+
+private fun evaGearColor(label: String): DashColor {
+    return evaGearHue(label)
 }
 
 private fun drawEvaGearHex(canvas: DashCanvas, ctx: DashThemeContext, cx: Double, cy: Double, r: Double, alpha: Double) {
-    val s = ctx.s
     val m = ctx.metrics
-    val isLockedPark = (s.vehicleMainPowerOn == false && s.speedKmh < 0.5 && (s.bleConnected || ctx.signals.hasVehicleGear))
+    val isLockedPark = evaParkLocked(ctx)
     val rawLabel = if (strLen(ctx.fx.activeGearLabel) > 0) ctx.fx.activeGearLabel else ctx.effectiveGear.label
-    val label = if (isLockedPark) "P" else rawLabel
-    val mix = if (isLockedPark) 1.0 else dClamp(ctx.fx.gearMix, 0.0, 1.0)
-    val a = alpha * mix
-    if (a <= 0.02 || strLen(label) == 0) {
+    // Park wins over any stale reading, and a lowercase reading is normalised so the badge
+    // always prints a clean "P".
+    val gearLabel = if (isLockedPark) "P" else (if (rawLabel == "p") "P" else rawLabel)
+    val isParkLabel = gearLabel == "P"
+    val mix = if ((isLockedPark || isParkLabel)) 1.0 else dClamp(ctx.fx.gearMix, 0.0, 1.0)
+    // Park keeps the badge readable: the hero dims to 8% around it, but P must stay legible.
+    val a = if (isParkLabel) 0.88 else alpha * mix
+    if (a <= 0.02 || strLen(gearLabel) == 0) {
         return
     }
 
     val pulse = dClamp(ctx.fx.gearShiftPulse, 0.0, 1.0)
-    val col = evaGearColor(label)
+    val col = evaGearColor(gearLabel)
 
     canvas.fillPath(path = evaHexPath(cx, cy, r), color = rgba(9.0, 4.0, 8.0, 0.72 * a))
     canvas.strokePath( path = evaHexPath(cx, cy, r + pulse * r * 0.18), color = withAlpha(col, (0.92 - 0.5 * pulse) * a), lineWidth = mLine(m, 1.6), cap = DashLineCap.BUTT, join = DashLineJoin.MITER, dash = null )
     canvas.strokePath( path = evaHexPath(cx, cy, r * 0.80), color = withAlpha(col, 0.30 * a), lineWidth = mLine(m, 1.0), cap = DashLineCap.BUTT, join = DashLineJoin.MITER, dash = null )
 
-    val multi = strLen(label) >= 2
-    canvas.drawText( text = label, x = cx, y = cy, size = mSp(m,if (multi) 15.0 else 22.0), weight = DashFontWeight.HEAVY, color = withAlpha(col, a), align = DashTextAlign.CENTER, monoDigits = true, glowColor = withAlpha(col, 0.30 * a) )
+    val multi = strLen(gearLabel) >= 2
+    canvas.drawText( text = gearLabel, x = cx, y = cy, size = mSp(m,if (multi) 16.0 else 22.0), weight = DashFontWeight.HEAVY, color = withAlpha(col, a), align = DashTextAlign.CENTER, monoDigits = true, glowColor = withAlpha(col, 0.30 * a) )
 }
 
 // MARK: - mid band

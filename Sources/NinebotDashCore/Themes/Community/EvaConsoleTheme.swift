@@ -12,7 +12,7 @@ import Foundation
 // order: 1076
 // name: EVA 终端
 // shortTag: NERV 座舱
-// subtitle: 蜂窝底纹 · 危险斜纹 · 六边形档位
+// subtitle: 蜂窝底纹 · 档位环境光 · 六边形徽章
 // description: 以 NERV 座舱界面为语言的无框仪表：全屏蜂窝底纹、45° 危险斜纹、琥珀单线描边与切角面板；电量走分段色块，档位收进六边形徽章，中段是速度同步波形与负载分段条，驻车时整条危险带横贯全屏。
 // author: @yourname
 // appearance: dark
@@ -154,30 +154,70 @@ private func evaHazardBand(
 
 // MARK: - backdrop
 
+/// Parked detection shared by the badge and the backdrop.
+private func evaParkLocked(_ ctx: DashThemeContext) -> Bool {
+    let s = ctx.s
+    return s.vehicleMainPowerOn == false && s.speedKmh < 0.5 && (s.bleConnected || ctx.signals.hasVehicleGear)
+}
+
+/// Backdrop reads the same gear hue, so badge and ambient light can never drift apart.
+private func evaBackdropTint(_ label: String) -> DashColor {
+    if strLen(label) == 0 {
+        return evaAmber()
+    }
+    return evaGearHue(label)
+}
+
+private func evaBackdropLabel(_ ctx: DashThemeContext) -> String {
+    if evaParkLocked(ctx) {
+        return "P"
+    }
+    if strLen(ctx.fx.activeGearLabel) > 0 {
+        return ctx.fx.activeGearLabel
+    }
+    return ctx.effectiveGear.label
+}
+
 private func drawEvaBackdrop(canvas: DashCanvas, ctx: DashThemeContext) {
     let sp = ctx.screen
     let m = ctx.metrics
+
+    // Gear drives the plate hue. No gear signal at all leaves the original warm plate untouched,
+    // so bikes without gear reporting look exactly as before.
+    let label = evaBackdropLabel(ctx)
+    let tint = evaBackdropTint(label)
+    let tintMix = label == "P" ? 1.0 : dClamp(ctx.fx.gearMix, 0.0, 1.0)
+    let pulse = dClamp(ctx.fx.gearShiftPulse, 0.0, 1.0)
 
     canvas.fillLinearGradient(
         rect: DashRect(x: 0.0, y: 0.0, width: sp.width, height: sp.height),
         x1: 0.0, y1: 0.0, x2: 0.0, y2: sp.height,
         colors: [
-            rgba(9.0, 4.0, 10.0),
-            rgba(19.0, 9.0, 18.0),
-            rgba(28.0, 12.0, 22.0),
-            rgba(9.0, 4.0, 9.0)
+            mixColor(rgba(9.0, 4.0, 10.0), tint, 0.02 * tintMix),
+            mixColor(rgba(19.0, 9.0, 18.0), tint, 0.20 * tintMix),
+            mixColor(rgba(28.0, 12.0, 22.0), tint, 0.15 * tintMix),
+            mixColor(rgba(9.0, 4.0, 9.0), tint, 0.02 * tintMix)
         ],
         locations: [0.0, 0.42, 0.74, 1.0]
     )
 
-    // Warm core glow behind the speed cluster.
+    // Core glow follows the gear tint instead of a fixed ember.
     canvas.drawRadialGlow(
-        cx: sp.width * 0.42, cy: sp.height * 0.33, radius: sp.width * 0.55,
-        innerColor: rgba(120.0, 52.0, 30.0, 0.22),
+        cx: sp.width * 0.42, cy: sp.height * 0.33, radius: sp.width * 0.36,
+        innerColor: withAlpha(mixColor(rgba(120.0, 52.0, 30.0), tint, tintMix), 0.10),
         outerColor: rgba(0.0, 0.0, 0.0, 0.0)
     )
 
-    // Honeycomb field: the single strongest identity element, kept at very low alpha.
+    // One-shot bloom on each gear change, so the hue swap reads as a shift rather than a glitch.
+    if pulse > 0.01 {
+        canvas.drawRadialGlow(
+            cx: sp.width * 0.42, cy: sp.height * 0.33, radius: sp.width * 0.66,
+            innerColor: withAlpha(tint, 0.26 * pulse),
+            outerColor: rgba(0.0, 0.0, 0.0, 0.0)
+        )
+    }
+
+    // Honeycomb field: identity stays amber on purpose - only the plate and glow follow the gear.
     let r = mPx(m, 42.0)
     let dx = r * 1.7320508
     let dy = r * 1.5
@@ -441,20 +481,39 @@ private func drawEvaOutput(
     }
 }
 
-private func evaGearColor(_ label: String) -> DashColor {
+/// Single source of truth for gear hue. Badge, backdrop and bloom all read this table.
+/// A 助力 ASSIST - mint, the softest end of the ladder
+/// E 经济 ECO    - the reference plate green
+/// C 滑行 COAST  - cool blue, no drive torque
+/// F 激烈 SPORT  - the reference plate red
+/// X1 个性化 1 / X2 个性化 2 - custom slots, deliberately off the strength ladder
+private func evaGearHue(_ label: String) -> DashColor {
+    if label == "A" {
+        return rgba(112.0, 226.0, 196.0)
+    }
+    if label == "E" {
+        return evaGreen()
+    }
+    if label == "C" {
+        return rgba(70.0, 179.0, 230.0)
+    }
+    if label == "F" {
+        return rgba(226.0, 62.0, 58.0)
+    }
+    if label == "X1" {
+        return rgba(142.0, 99.0, 200.0)
+    }
+    if label == "X2" {
+        return rgba(224.0, 96.0, 192.0)
+    }
     if label == "P" {
         return evaAmber()
     }
-    if label == "A" || label == "E" || label == "1" {
-        return evaGreen()
-    }
-    if label == "D" || label == "2" {
-        return rgba(70.0, 179.0, 230.0)
-    }
-    if label == "S" || label == "3" || label == "4" || label == "R" {
-        return evaRed()
-    }
-    return rgba(226.0, 208.0, 176.0)
+    return evaAmber()
+}
+
+private func evaGearColor(_ label: String) -> DashColor {
+    return evaGearHue(label)
 }
 
 private func drawEvaGearHex(
@@ -465,19 +524,22 @@ private func drawEvaGearHex(
     r: Double,
     alpha: Double
 ) {
-    let s = ctx.s
     let m = ctx.metrics
-    let isLockedPark = (s.vehicleMainPowerOn == false && s.speedKmh < 0.5 && (s.bleConnected || ctx.signals.hasVehicleGear))
+    let isLockedPark = evaParkLocked(ctx)
     let rawLabel = strLen(ctx.fx.activeGearLabel) > 0 ? ctx.fx.activeGearLabel : ctx.effectiveGear.label
-    let label = isLockedPark ? "P" : rawLabel
-    let mix = isLockedPark ? 1.0 : dClamp(ctx.fx.gearMix, 0.0, 1.0)
-    let a = alpha * mix
-    if a <= 0.02 || strLen(label) == 0 {
+    // Park wins over any stale reading, and a lowercase reading is normalised so the badge
+    // always prints a clean "P".
+    let gearLabel = isLockedPark ? "P" : (rawLabel == "p" ? "P" : rawLabel)
+    let isParkLabel = gearLabel == "P"
+    let mix = (isLockedPark || isParkLabel) ? 1.0 : dClamp(ctx.fx.gearMix, 0.0, 1.0)
+    // Park keeps the badge readable: the hero dims to 8% around it, but P must stay legible.
+    let a = isParkLabel ? 0.88 : alpha * mix
+    if a <= 0.02 || strLen(gearLabel) == 0 {
         return
     }
 
     let pulse = dClamp(ctx.fx.gearShiftPulse, 0.0, 1.0)
-    let col = evaGearColor(label)
+    let col = evaGearColor(gearLabel)
 
     canvas.fillPath(path: evaHexPath(cx, cy, r), color: rgba(9.0, 4.0, 8.0, 0.72 * a))
     canvas.strokePath(
@@ -497,11 +559,11 @@ private func drawEvaGearHex(
         dash: nil
     )
 
-    let multi = strLen(label) >= 2
+    let multi = strLen(gearLabel) >= 2
     canvas.drawText(
-        text: label,
+        text: gearLabel,
         x: cx, y: cy,
-        size: mSp(m, multi ? 15.0 : 22.0),
+        size: mSp(m, multi ? 16.0 : 22.0),
         weight: DashFontWeight.heavy,
         color: withAlpha(col, a),
         align: DashTextAlign.center,
