@@ -73,6 +73,7 @@
 		C1CE6208A70195F8F7C0DBCF /* ChromaFluxTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 508F42E381F39B56A20275EB /* ChromaFluxTheme.swift */; };
 		3F1B202D7E77F8645A787AD1 /* ClaudeNobleTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C7B9DA4D45C78D850253FAA /* ClaudeNobleTheme.swift */; };
 		FFDE89BFD58A7139BDF19282 /* CoinOpTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0067B613E2032D2132179291 /* CoinOpTheme.swift */; };
+		4BFCB6CF76E3299CAA4ED895 /* EvaConsoleTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8071916F9F617A47D9130EA /* EvaConsoleTheme.swift */; };
 		13908D18723F0EF9C2031675 /* HajimiaoTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD55132DCEF37B35667BBE45 /* HajimiaoTheme.swift */; };
 		ADC18E46F5C5DB65080DA0DB /* LightDotsTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD657A8C112B44C0F0103C39 /* LightDotsTheme.swift */; };
 		4C967E2152963F2C83EC95F3 /* MoonTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D9D7FE5E17342A9472F439C /* MoonTheme.swift */; };
@@ -288,6 +289,7 @@
 		508F42E381F39B56A20275EB /* ChromaFluxTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ChromaFluxTheme.swift"; path = "Sources/NinebotDashCore/Themes/Community/ChromaFluxTheme.swift"; sourceTree = "<group>"; };
 		6C7B9DA4D45C78D850253FAA /* ClaudeNobleTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ClaudeNobleTheme.swift"; path = "Sources/NinebotDashCore/Themes/Community/ClaudeNobleTheme.swift"; sourceTree = "<group>"; };
 		0067B613E2032D2132179291 /* CoinOpTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CoinOpTheme.swift"; path = "Sources/NinebotDashCore/Themes/Community/CoinOpTheme.swift"; sourceTree = "<group>"; };
+		B8071916F9F617A47D9130EA /* EvaConsoleTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "EvaConsoleTheme.swift"; path = "Sources/NinebotDashCore/Themes/Community/EvaConsoleTheme.swift"; sourceTree = "<group>"; };
 		CD55132DCEF37B35667BBE45 /* HajimiaoTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "HajimiaoTheme.swift"; path = "Sources/NinebotDashCore/Themes/Community/HajimiaoTheme.swift"; sourceTree = "<group>"; };
 		CD657A8C112B44C0F0103C39 /* LightDotsTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LightDotsTheme.swift"; path = "Sources/NinebotDashCore/Themes/Community/LightDotsTheme.swift"; sourceTree = "<group>"; };
 		4D9D7FE5E17342A9472F439C /* MoonTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MoonTheme.swift"; path = "Sources/NinebotDashCore/Themes/Community/MoonTheme.swift"; sourceTree = "<group>"; };
@@ -524,6 +526,7 @@
 				508F42E381F39B56A20275EB /* ChromaFluxTheme.swift */,
 				6C7B9DA4D45C78D850253FAA /* ClaudeNobleTheme.swift */,
 				0067B613E2032D2132179291 /* CoinOpTheme.swift */,
+				B8071916F9F617A47D9130EA /* EvaConsoleTheme.swift */,
 				CD55132DCEF37B35667BBE45 /* HajimiaoTheme.swift */,
 				CD657A8C112B44C0F0103C39 /* LightDotsTheme.swift */,
 				4D9D7FE5E17342A9472F439C /* MoonTheme.swift */,
@@ -919,6 +922,7 @@
 				C1CE6208A70195F8F7C0DBCF /* ChromaFluxTheme.swift in Sources */,
 				3F1B202D7E77F8645A787AD1 /* ClaudeNobleTheme.swift in Sources */,
 				FFDE89BFD58A7139BDF19282 /* CoinOpTheme.swift in Sources */,
+				4BFCB6CF76E3299CAA4ED895 /* EvaConsoleTheme.swift in Sources */,
 				13908D18723F0EF9C2031675 /* HajimiaoTheme.swift in Sources */,
 				ADC18E46F5C5DB65080DA0DB /* LightDotsTheme.swift in Sources */,
 				4C967E2152963F2C83EC95F3 /* MoonTheme.swift in Sources */,

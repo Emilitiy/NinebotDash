@@ -28,6 +28,7 @@ public enum DashboardTheme: String, CaseIterable, Codable, Sendable, Identifiabl
     case moon = "moon"
     case lightDots = "lightdots"
     case pocketArcade = "pocketarcade"
+    case evaconsole = "evaconsole"
     case coinOp = "coinop"
     case chromaFlux = "chromaflux"
     case studio4580012345 = "studio4580012345"
@@ -69,6 +70,7 @@ public enum DashboardTheme: String, CaseIterable, Codable, Sendable, Identifiabl
         case .moon: return .community
         case .lightDots: return .community
         case .pocketArcade: return .community
+        case .evaconsole: return .community
         case .coinOp: return .community
         case .chromaFlux: return .community
         case .studio4580012345: return .community
@@ -106,6 +108,7 @@ public enum DashboardTheme: String, CaseIterable, Codable, Sendable, Identifiabl
         case .moon: return false
         case .lightDots: return false
         case .pocketArcade: return false
+        case .evaconsole: return false
         case .coinOp: return false
         case .chromaFlux: return false
         case .studio4580012345: return false
@@ -139,6 +142,7 @@ public enum DashboardTheme: String, CaseIterable, Codable, Sendable, Identifiabl
         case .moon: return ThemeCapabilities(isReactiveLayout: true, supportsNavigation: true, usesMapBackdrop: true, isContinuousDynamic: false, usesFullScreenMap: false, requiresNinebotBLE: false, usesGear: false, hasCustomNitroEffect: false, nitroOpaqueTakeover: false)
         case .lightDots: return ThemeCapabilities(isReactiveLayout: true, supportsNavigation: true, usesMapBackdrop: true, isContinuousDynamic: true, usesFullScreenMap: false, requiresNinebotBLE: false, usesGear: false, hasCustomNitroEffect: false, nitroOpaqueTakeover: false)
         case .pocketArcade: return ThemeCapabilities(isReactiveLayout: true, supportsNavigation: true, usesMapBackdrop: true, isContinuousDynamic: false, usesFullScreenMap: false, requiresNinebotBLE: false, usesGear: false, hasCustomNitroEffect: false, nitroOpaqueTakeover: false)
+        case .evaconsole: return ThemeCapabilities(isReactiveLayout: true, supportsNavigation: true, usesMapBackdrop: true, isContinuousDynamic: true, usesFullScreenMap: false, requiresNinebotBLE: false, usesGear: true, hasCustomNitroEffect: false, nitroOpaqueTakeover: false)
         case .coinOp: return ThemeCapabilities(isReactiveLayout: true, supportsNavigation: true, usesMapBackdrop: true, isContinuousDynamic: false, usesFullScreenMap: false, requiresNinebotBLE: false, usesGear: false, hasCustomNitroEffect: false, nitroOpaqueTakeover: false)
         case .chromaFlux: return ThemeCapabilities(isReactiveLayout: true, supportsNavigation: true, usesMapBackdrop: true, isContinuousDynamic: true, usesFullScreenMap: false, requiresNinebotBLE: false, usesGear: false, hasCustomNitroEffect: false, nitroOpaqueTakeover: false)
         case .studio4580012345: return ThemeCapabilities(isReactiveLayout: true, supportsNavigation: true, usesMapBackdrop: true, isContinuousDynamic: false, usesFullScreenMap: false, requiresNinebotBLE: false, usesGear: false, hasCustomNitroEffect: false, nitroOpaqueTakeover: false)
@@ -172,6 +176,7 @@ public enum DashboardTheme: String, CaseIterable, Codable, Sendable, Identifiabl
         case .moon: return ThemeCompatibility(brands: [.ninebot, .zeeho], screens: [.fourThreeInch, .fiveInch, .sixTwoInch, .sevenInch], supportsAllBrands: true, supportsAllScreens: true)
         case .lightDots: return ThemeCompatibility(brands: [.ninebot, .zeeho], screens: [.fourThreeInch, .fiveInch, .sixTwoInch, .sevenInch], supportsAllBrands: true, supportsAllScreens: true)
         case .pocketArcade: return ThemeCompatibility(brands: [.ninebot, .zeeho], screens: [.fourThreeInch, .fiveInch, .sixTwoInch, .sevenInch], supportsAllBrands: true, supportsAllScreens: true)
+        case .evaconsole: return ThemeCompatibility(brands: [.ninebot, .zeeho], screens: [.fourThreeInch, .fiveInch, .sixTwoInch, .sevenInch], supportsAllBrands: true, supportsAllScreens: true)
         case .coinOp: return ThemeCompatibility(brands: [.ninebot, .zeeho], screens: [.fourThreeInch, .fiveInch, .sixTwoInch, .sevenInch], supportsAllBrands: true, supportsAllScreens: true)
         case .chromaFlux: return ThemeCompatibility(brands: [.ninebot, .zeeho], screens: [.fourThreeInch, .fiveInch, .sixTwoInch, .sevenInch], supportsAllBrands: true, supportsAllScreens: true)
         case .studio4580012345: return ThemeCompatibility(brands: [.ninebot, .zeeho], screens: [.fourThreeInch, .fiveInch, .sixTwoInch, .sevenInch], supportsAllBrands: true, supportsAllScreens: true)
@@ -205,6 +210,7 @@ public enum DashboardTheme: String, CaseIterable, Codable, Sendable, Identifiabl
         case .moon: return [.minimal, .scifi]
         case .lightDots: return [.minimal, .pixel]
         case .pocketArcade: return [.pixel]
+        case .evaconsole: return [.scifi, .mechanical]
         case .coinOp: return [.pixel]
         case .chromaFlux: return [.racing, .scifi]
         case .studio4580012345: return [.racing, .mechanical]
@@ -255,6 +261,7 @@ public enum DashboardTheme: String, CaseIterable, Codable, Sendable, Identifiabl
         case .moon: return "月球"
         case .lightDots: return "光点"
         case .pocketArcade: return "掌上街机"
+        case .evaconsole: return "EVA 终端"
         case .coinOp: return "投币乐园"
         case .chromaFlux: return "流光速域"
         case .studio4580012345: return "Ferrari Giallo"
@@ -287,6 +294,7 @@ public enum DashboardTheme: String, CaseIterable, Codable, Sendable, Identifiabl
         case .moon: return "月面光环"
         case .lightDots: return "金色光点环"
         case .pocketArcade: return "口袋骑手"
+        case .evaconsole: return "NERV 座舱"
         case .coinOp: return "紫晶游乐厅"
         case .chromaFlux: return "流光速域"
         case .studio4580012345: return "Ferrari Giallo"
@@ -319,6 +327,7 @@ public enum DashboardTheme: String, CaseIterable, Codable, Sendable, Identifiabl
         case .moon: return "矢量月面 · 随负荷变色光环 · 双向功率弧"
         case .lightDots: return "光点阵列 · 0.32 秒恒定脉冲 · 整瓦功率"
         case .pocketArcade: return "街机时速 · 本次极速 · 24 小时时钟"
+        case .evaconsole: return "蜂窝底纹 · 危险斜纹 · 六边形档位"
         case .coinOp: return "投币街机 · 像素道具 · 棋盘计分"
         case .chromaFlux: return "渐变斜刻度 · 双侧功率弧"
         case .studio4580012345: return "Adaptive instrument cluster"
@@ -352,6 +361,7 @@ public enum DashboardTheme: String, CaseIterable, Codable, Sendable, Identifiabl
         case .moon: return "纯矢量月球居中承载大车速，月面外的光环在静止时偏冷蓝、输出功率时转暖橙红、动能回收时转绿，左侧弧线同步显示驱动与回收；下方整瓦功率/纵向 G 共用读数，底部无框排布时间、电压、里程、电量与续航，导航时地图自动让位。"
         case .lightDots: return "黑底点阵画布上，始终居中的金色光点环以固定 0.32 秒节拍向外扩散全屏冲击波，静止待命显示 READY，起步后切换为居中放大车速；正下方中轴对齐整瓦功率/纵向 G 共用读数，开启导航时左侧挂载地图且车速保持居中，无导航时左侧留空。"
         case .pocketArcade: return "橙色街机显示实时时速，底栏两侧常驻本次极速与当前时间。骑手上方显示整瓦功率或纵向 G，开启导航后骑手切换为路线并避开原车浮窗。"
+        case .evaconsole: return "以 NERV 座舱界面为语言的无框仪表：全屏蜂窝底纹、45° 危险斜纹、琥珀单线描边与切角面板；电量走分段色块，档位收进六边形徽章，中段是速度同步波形与负载分段条，驻车时整条危险带横贯全屏。"
         case .coinOp: return "亮紫棋盘中央的红橙街机显示时速与实时功率（仅手机测速时显示纵向 G 值），左右计分区常驻本次极速和当前时间，底部记录单程里程。导航出现时占用上方空位。"
         case .chromaFlux: return "透视光轨环绕中央车速，顶部 26 根渐变斜刻度随车速逐格点亮。双侧功率弧随给油上升、松油回落，内沿显示回收或制动力度。车速下方显示整瓦功率或纵向 G，底栏汇集单程、均速和极速，并随数据来源显示天气、气温及电压。"
         case .studio4580012345: return "Live drive power sweeps a gold dial in 100 W marks with damped virtual gears every 1000 W, switching to longitudinal G in phone-only mode."
@@ -385,6 +395,7 @@ public enum DashboardTheme: String, CaseIterable, Codable, Sendable, Identifiabl
         case .moon: return "@shaun071212-cell"
         case .lightDots: return "@shaun071212-cell"
         case .pocketArcade: return "cixiangtao"
+        case .evaconsole: return "@yourname"
         case .coinOp: return "cixiangtao"
         case .chromaFlux: return "@SilenceXSJ"
         case .studio4580012345: return "@chang797"
@@ -418,6 +429,7 @@ public enum DashboardTheme: String, CaseIterable, Codable, Sendable, Identifiabl
         case .moon: return "https://github.com/shaun071212-cell"
         case .lightDots: return "https://github.com/shaun071212-cell"
         case .pocketArcade: return "https://github.com/cixiangtao"
+        case .evaconsole: return nil
         case .coinOp: return "https://github.com/cixiangtao"
         case .chromaFlux: return "https://github.com/SilenceXSJ"
         case .studio4580012345: return "https://github.com/chang797"
@@ -458,6 +470,7 @@ public func dispatchRegisteredTheme(
     case .moon: drawMoonTheme(canvas: canvas, powerFX: powerFX, reactiveFX: reactiveFX, s: snapshot)
     case .lightDots: drawLightDotsTheme(canvas: canvas, powerFX: powerFX, reactiveFX: reactiveFX, s: snapshot)
     case .pocketArcade: drawPocketArcadeTheme(canvas: canvas, powerFX: powerFX, reactiveFX: reactiveFX, s: snapshot)
+    case .evaconsole: drawEvaConsoleTheme(canvas: canvas, powerFX: powerFX, reactiveFX: reactiveFX, s: snapshot)
     case .coinOp: drawCoinOpTheme(canvas: canvas, powerFX: powerFX, reactiveFX: reactiveFX, s: snapshot)
     case .chromaFlux: drawChromaFluxTheme(canvas: canvas, powerFX: powerFX, reactiveFX: reactiveFX, s: snapshot)
     case .studio4580012345: drawStudio4580012345Theme(canvas: canvas, powerFX: powerFX, reactiveFX: reactiveFX, s: snapshot)
@@ -520,6 +533,7 @@ public func dispatchRegisteredNitroEffect(
     case .moon: drawDefaultNitroEffect(canvas: canvas, ctx: ctx)
     case .lightDots: drawDefaultNitroEffect(canvas: canvas, ctx: ctx)
     case .pocketArcade: drawDefaultNitroEffect(canvas: canvas, ctx: ctx)
+    case .evaconsole: drawDefaultNitroEffect(canvas: canvas, ctx: ctx)
     case .coinOp: drawDefaultNitroEffect(canvas: canvas, ctx: ctx)
     case .chromaFlux: drawDefaultNitroEffect(canvas: canvas, ctx: ctx)
     case .studio4580012345: drawDefaultNitroEffect(canvas: canvas, ctx: ctx)
